@@ -1,0 +1,15 @@
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+config.json
+*.local
+
+# Runtime state & logs
+data/
+*.log
+
+# Build artifacts
+/bin/
+/jellyfin-dislike-cleaner
+coverage.out

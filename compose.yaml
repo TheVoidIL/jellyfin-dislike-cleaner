@@ -1,0 +1,37 @@
+services:
+  jellyfin-dislike-cleaner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jellyfin-dislike-cleaner:local
+    container_name: jellyfin-dislike-cleaner
+    hostname: jellyfin-dislike-cleaner
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    network_mode: bridge
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ:-UTC}
+      - HTTP_ADDR=0.0.0.0:8098
+      - ALLOW_NON_LOOPBACK_HTTP=true
+      - STATE_FILE=/data/state.json
+    ports:
+      - "127.0.0.1:8098:8098"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/data:rw
+      - ${MEDIA_MOVIES_DIR:-./media/Movies}:/media/Movies:rw
+      - ${MEDIA_TV_DIR:-./media/TV}:/media/TV:rw
+      - ${MEDIA_MOVIES_ALT_DIR:-./media/MoviesAlt}:/media_alt/Movies:rw
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+    mem_limit: 64m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "/jellyfin-dislike-cleaner", "-healthcheck", "http://127.0.0.1:8098/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,21 @@
+[Unit]
+Description=Jellyfin Dislike Cleaner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=media
+Group=media
+WorkingDirectory=/opt/jellyfin-dislike-cleaner
+EnvironmentFile=/opt/jellyfin-dislike-cleaner/.env
+ExecStart=/opt/jellyfin-dislike-cleaner/bin/jellyfin-dislike-cleaner
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/jellyfin-dislike-cleaner/data /srv/media/Movies /srv/media/TV
+
+[Install]
+WantedBy=multi-user.target
