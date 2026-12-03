@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -372,7 +373,7 @@ func (c *Config) Validate() error {
 		errs = append(errs, "PATH_MAPPINGS must contain at least one jellyfin_prefix=local_prefix entry")
 	}
 	for i, m := range c.PathMappings {
-		jf := filepath.Clean(strings.TrimSpace(m.JellyfinPrefix))
+		jf := path.Clean(strings.TrimSpace(m.JellyfinPrefix))
 		loc := filepath.Clean(strings.TrimSpace(m.LocalPrefix))
 		if !strings.HasPrefix(jf, "/") || jf == "/" {
 			errs = append(errs, fmt.Sprintf("path mapping #%d has invalid jellyfin_prefix %q", i+1, m.JellyfinPrefix))

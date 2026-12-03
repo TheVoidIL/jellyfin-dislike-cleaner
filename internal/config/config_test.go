@@ -27,16 +27,17 @@ func TestLoadFromEnvFileAndOverrides(t *testing.T) {
 	clearTestEnv(t)
 	dir := t.TempDir()
 	envPath := filepath.Join(dir, ".env")
-	err := os.WriteFile(envPath, []byte(`
-# Sample env
-JELLYFIN_URL=http://127.0.0.1:8096/
-JELLYFIN_API_KEY=secret-from-file
-JELLYFIN_USERS=alice, bob
-PATH_MAPPINGS=/media/Movies=/mnt/media/Movies,/media/TV=/mnt/media/TV
-ALLOWED_ROOTS=/mnt/media/Movies,/mnt/media/TV
-DRY_RUN=false
-GRACE_PERIOD=90s
-`), 0600)
+	moviesDir := filepath.Join(dir, "Movies")
+	tvDir := filepath.Join(dir, "TV")
+	content := "# Sample env\n" +
+		"JELLYFIN_URL=http://127.0.0.1:8096/\n" +
+		"JELLYFIN_API_KEY=secret-from-file\n" +
+		"JELLYFIN_USERS=alice, bob\n" +
+		"PATH_MAPPINGS=/media/Movies=" + moviesDir + ",/media/TV=" + tvDir + "\n" +
+		"ALLOWED_ROOTS=" + moviesDir + "," + tvDir + "\n" +
+		"DRY_RUN=false\n" +
+		"GRACE_PERIOD=90s\n"
+	err := os.WriteFile(envPath, []byte(content), 0600)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,8 +68,9 @@ func TestRejectsNonLoopbackAndRootAllowedRoots(t *testing.T) {
 	t.Setenv("JELLYFIN_URL", "http://127.0.0.1:8096")
 	t.Setenv("JELLYFIN_API_KEY", "test-key")
 	t.Setenv("JELLYFIN_USERS", "alice")
-	t.Setenv("PATH_MAPPINGS", "/media/Movies=/mnt/Movies")
-	t.Setenv("ALLOWED_ROOTS", "/")
+	rootDir := string(filepath.Separator)
+	t.Setenv("PATH_MAPPINGS", "/media/Movies="+filepath.Join(t.TempDir(), "Movies"))
+	t.Setenv("ALLOWED_ROOTS", rootDir)
 	t.Setenv("HTTP_ADDR", "0.0.0.0:8098")
 
 	if _, err := Load("", ""); err == nil {

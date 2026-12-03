@@ -3,6 +3,7 @@ package safety
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/TheVoidIL/jellyfin-dislike-cleaner/internal/config"
@@ -73,6 +74,9 @@ func TestEnsureAllowedTargetBlocksSymlinkEscapeAndRoot(t *testing.T) {
 	}
 	escapeLink := filepath.Join(allowed, "escape.mkv")
 	if err := os.Symlink(secretFile, escapeLink); err != nil {
+		if runtime.GOOS == "windows" {
+			t.Skipf("symlinks require Developer Mode or elevated privilege on Windows: %v", err)
+		}
 		t.Fatal(err)
 	}
 	escapeDir := filepath.Join(allowed, "escape_dir")
