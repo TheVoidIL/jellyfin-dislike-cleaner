@@ -19,6 +19,24 @@ A lightweight, low-resource Go background daemon that monitors Jellyfin user rat
 - **Loopback-only HTTP API:** Optional `/healthz`, `/status`, and `/webhook` (`/trigger`) endpoints bound strictly to `127.0.0.1` by default (with optional `WEBHOOK_SECRET`).
 - **Library refresh & optional notification:** Calls `POST /Library/Refresh` after real deletions (once per poll batch) and supports an optional JSON webhook (`NOTIFY_URL`).
 
+## Visual Dislike Button for Jellyfin Web
+
+Jellyfin Web's default `emby-ratingbutton` only toggles Favorites (`IsFavorite`) in the browser UI. This repository includes a lightweight client-side Dislike toggle (`thumb_down`) that sits directly beside Jellyfin's Favorite button on item detail pages, card hover overlays, and the video player OSD:
+
+- Reads the active browser session from `window.connectionManager` / `localStorage.jellyfin_credentials` (no hardcoded API keys or tokens).
+- Calls `POST /UserItems/{itemId}/Rating?userId={userId}&likes=false` to mark an item as disliked, or `DELETE /UserItems/{itemId}/Rating?userId={userId}` to clear the rating.
+- Highlights active dislikes in red (`#ff4d4f`) and displays a brief toast confirmation so accidental clicks can be undone within `GRACE_PERIOD`.
+
+Two installation options are provided:
+
+1. **Browser Userscript (no container changes):**
+   Install [`userscripts/jellyfin-dislike-button.user.js`](userscripts/jellyfin-dislike-button.user.js) in Tampermonkey or Violentmonkey and narrow its `@match` rule to your Jellyfin origin.
+2. **Jellyfin Web Injection (all browsers/devices on your LAN):**
+   ```bash
+   ./scripts/install-jellyfin-web.sh
+   ```
+   The script backs up the original `/jellyfin/jellyfin-web/index.html` to `$HOME/backups/jellyfin-dislike-ui-<timestamp>/index.html.orig`, copies `web/dislike-button.js`, and appends a deferred `<script>` tag. Re-run it after updating the Jellyfin container image.
+
 ## Project Layout
 
 ```text
@@ -34,6 +52,9 @@ A lightweight, low-resource Go background daemon that monitors Jellyfin user rat
 │   └── state/                      # Atomic JSON pending-queue state store
 ├── deploy/systemd/                 # Sample systemd service unit
 ├── compose.yaml                    # Docker Compose / Dockge stack definition
+├── scripts/install-jellyfin-web.sh   # Idempotent Jellyfin Web UI injector (with backup)
+├── userscripts/                      # Tampermonkey/Violentmonkey userscript
+├── web/                              # Client-side Jellyfin Web dislike button JS
 ├── Dockerfile                      # Multi-stage static Go -> scratch image
 └── .env.example                    # Documented configuration template
 ```
